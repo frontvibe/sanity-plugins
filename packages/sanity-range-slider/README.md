@@ -1,6 +1,6 @@
 # @frontvibe/sanity-plugin-range-slider
 
-> This is a **Sanity Studio v3** plugin.
+> This is a **Sanity Studio v6 and v7** plugin.
 
 ## Installation
 
