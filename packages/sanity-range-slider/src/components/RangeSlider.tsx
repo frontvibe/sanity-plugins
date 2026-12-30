@@ -1,8 +1,7 @@
 import {Flex, TextInput, useTheme} from '@sanity/ui'
-import {RangeSlider} from '@shopify/polaris'
 import _ from 'lodash'
 import type React from 'react'
-import {ChangeEvent, CSSProperties, useCallback, useMemo, useState} from 'react'
+import {ChangeEvent, useCallback, useMemo, useState} from 'react'
 import {NumberInputProps, set} from 'sanity'
 
 const debounce = _.debounce
@@ -37,7 +36,8 @@ export function RangeSliderInput(props: RangeSliderInputProps): React.JSX.Elemen
   const debouncedSliderChange = useMemo(() => debounce(emitSetValue, 100), [emitSetValue])
 
   const handleRangeSliderChange = useCallback(
-    (sliderValue: number) => {
+    (e: ChangeEvent<HTMLInputElement>) => {
+      const sliderValue = e.currentTarget.valueAsNumber
       setRangeValue(sliderValue)
       debouncedSliderChange(sliderValue)
     },
@@ -46,33 +46,28 @@ export function RangeSliderInput(props: RangeSliderInputProps): React.JSX.Elemen
   const {sanity: sanityTheme} = useTheme()
 
   return (
-    <Flex
-      align={'center'}
-      gap={4}
-      style={
-        {
-          '--p-color-bg-fill-brand': sanityTheme.color.dark
-            ? sanityTheme.color.base.focusRing
-            : sanityTheme.color.base.fg,
-          '--p-color-bg-surface': sanityTheme.color.dark ? sanityTheme.color.base.border : '#fff',
-          '--p-color-border': sanityTheme.color.base.border,
-        } as CSSProperties
-      }
-    >
+    <Flex align={'center'} gap={4}>
       <div
         style={{
           flex: '1',
         }}
       >
-        <RangeSlider
-          label="Slider"
-          labelHidden
-          output
+        <input
+          type="range"
+          aria-label="Slider"
           step={step}
           min={min || 0}
           max={max || 100}
           value={rangeValue}
           onChange={handleRangeSliderChange}
+          style={{
+            appearance: 'auto',
+            width: '100%',
+            cursor: 'pointer',
+            accentColor: sanityTheme.color.dark
+              ? sanityTheme.color.base.focusRing
+              : sanityTheme.color.base.fg,
+          }}
         />
       </div>
       <NumberInput
@@ -97,7 +92,7 @@ function NumberInput(props: {
   setValue: (value: number) => void
   onChange: RangeSliderInputProps['onChange']
 }) {
-  const {suffix, min, max, value, setValue, onChange, step} = props
+  const {suffix = '', min = 0, max = 100, value, setValue, onChange, step} = props
 
   const emitSetValue = useCallback((nextValue: number) => onChange(set(nextValue)), [onChange])
 
@@ -125,10 +120,4 @@ function NumberInput(props: {
       iconRight={<p>{suffix}</p>}
     />
   )
-}
-
-NumberInput.defaultProps = {
-  suffix: '',
-  min: 0,
-  max: 100,
 }

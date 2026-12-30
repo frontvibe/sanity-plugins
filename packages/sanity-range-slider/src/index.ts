@@ -1,5 +1,3 @@
-import '@shopify/polaris/build/esm/styles.css'
-
 import {definePlugin} from 'sanity'
 
 import pkgjson from '../package.json'
